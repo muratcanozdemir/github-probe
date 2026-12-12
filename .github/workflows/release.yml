@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write # Sigstore signing certificate
+      attestations: write
     steps:
       # Every third-party action below is pinned to a full commit SHA, with
       # the version it corresponds to recorded in a trailing comment
@@ -72,6 +74,14 @@ jobs:
           set -euo pipefail
           test -s sbom.cdx.json
           python3 -c "import json; json.load(open('sbom.cdx.json'))"
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.whl
+            dist/*.tar.gz
+            sbom.cdx.json
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2
